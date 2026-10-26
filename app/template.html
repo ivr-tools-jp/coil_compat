@@ -271,7 +271,8 @@ footer button{border:0;background:none;padding:0;color:var(--accent);text-decora
 .ck[aria-checked="true"] .box{background:var(--accent);border-color:var(--accent)}
 .ck[aria-checked="true"] .box::after{content:"";width:12px;height:7px;border:solid var(--accent-fg);border-width:0 0 3px 3px;transform:translate(0,-2px) rotate(-45deg)}
 .ck .pn{font-weight:700;min-width:0;overflow-wrap:anywhere} .ck .pm{grid-column:2;font-size:13px;color:var(--muted)}
-.scount{margin:8px 2px;font-size:14px;color:var(--muted)} .scount b{color:var(--fg);font-size:16px}
+.scount{margin:8px 2px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted)} .scount p{margin:0} .scount b{color:var(--fg);font-size:16px}
+.sclear{margin:0 2px 12px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface-2)} .sclear p{margin:0 0 8px}
 .sdone{width:100%;margin-top:16px}
 .tag.stk{background:var(--surface-2);color:var(--fg);border:1px solid var(--line-strong)}
 .stockseg{margin-top:10px}
@@ -414,14 +415,16 @@ function okAnchor(a){
   return null;
 }
 const parseOr = (s, f) => { try{ return f(JSON.parse(s)); }catch(e){ return false; } };
+const lastList = (l, ok) => [...new Set(l.filter(k => typeof k === "string" && parseOr(k, ok)))].slice(0, 2);
 const saved0 = store("cc3"), saved = saved0 && typeof saved0 === "object" ? saved0 : {};
 const st = {
   anchor: saved.anchor === undefined ? {side:"cat", key:{t:"micro", id:DATA.catheters[0].cat_id}} : okAnchor(saved.anchor),
   partner: null,  /* 一覧の基準と反対側で選んだもの（基準がカテーテルならコイルのID、コイルならカテーテルのキー） */
   ack: typeof saved.ack === "string" ? saved.ack : "", t: +saved.t || Date.now(),
-  /* 前回えらんだもの（側ごとに1つ）。旧版の「最近えらんだもの」（rec、最大4件）からは先頭を引き継ぐ */
-  last: {cat: [saved.last?.cat, ...arr(saved.rec?.cat)].find(k => typeof k === "string" && parseOr(k, x => okCatKey(x) && x.t !== "parent")) || "",
-         coil: [saved.last?.coil, ...arr(saved.rec?.coil)].find(k => typeof k === "string" && parseOr(k, coilById)) || ""},
+  /* えらんだものの履歴（側ごとに新しい順で2つ）。選ぶ画面の「前回」には、いま選んでいない方を1つ出す。
+     旧版の last（文字列1つ）と「最近えらんだもの」（rec、最大4件）も読む */
+  last: {cat: lastList([saved.last?.cat, ...arr(saved.rec?.cat)].flat(), x => okCatKey(x) && x.t !== "parent"),
+         coil: lastList([saved.last?.coil, ...arr(saved.rec?.coil)].flat(), coilById)},
   prev: null,  /* 12時間たって外した組み合わせ（「もとに戻す」用）。保存しない */
   theme: ["light", "dark"].includes(saved.theme) ? saved.theme : "",
   stock: {cat: [...new Set(arr(saved.stock?.cat).filter(catById))], coil: [...new Set(arr(saved.stock?.coil).filter(coilById))]},  /* ★マイ在庫 */
@@ -495,7 +498,10 @@ function resolveCat(k){
   return null;
 }
 /* 親カテーテルは選ぶ画面の「前回」に出さないので覚えない（前回のマイクロカテーテルを消さないように） */
-function remember(side, key){ if(key?.t === "parent") return; st.last[side] = JSON.stringify(key); save(); }
+function remember(side, key){
+  if(key == null || key.t === "parent") return;
+  const s = JSON.stringify(key); st.last[side] = [s, ...st.last[side].filter(x => x !== s)].slice(0, 2); save();
+}
 function agoText(ms){ const h = Math.round(ms / 3600e3); return h < 48 ? `${h}時間前` : `${Math.round(h / 24)}日前`; }
 
 /* ---------- 内径ゲージ ---------- */
@@ -778,8 +784,9 @@ function drawList(){
     const btn = (k, idv, name, meta) => `<button class="pi${on(k) ? " on" : ""}${ao ? " wm" : ""}" data-pick-cat='${esc(JSON.stringify(k))}'>
       ${ao ? mk(judge(ao, idv, "micro").s, 26) : ""}<span class="pn">${esc(name)}</span><span class="pv num">${inchA(idv)}</span><span class="pm">${meta}</span></button>`;
     item = c => btn({t:"micro", id:c.cat_id}, c.id_distal_in, c.model, `${esc(c.manufacturer)} · ${c.od_distal_fr ?? "—"}Fr`);
-    const k = st.last.cat && JSON.parse(st.last.cat), isPartner = st.anchor?.side === "coil" && JSON.stringify(st.partner) === JSON.stringify(k);
-    const r = k && k.t !== "parent" && !on(k) && !isPartner && resolveCat(k);
+    const isPartner = k => st.anchor?.side === "coil" && JSON.stringify(st.partner) === JSON.stringify(k);
+    const k = st.last.cat.map(s => JSON.parse(s)).find(k => !on(k) && !isPartner(k) && resolveCat(k));
+    const r = k && resolveCat(k);
     if(r && !(view === "stock" && r.obj && inStock("cat", r.obj.cat_id))) lastItem = btn(k, r.idv, r.name, r.obj ? `${esc(r.obj.manufacturer)} · ${r.obj.od_distal_fr ?? "—"}Fr` : esc(r.sub));
     shown = view === "stock" ? DATA.catheters.filter(c => inStock("cat", c.cat_id)) : DATA.catheters.filter(c => !q || CAT_HAY[c.cat_id].includes(q));
     const m = new Map(); shown.forEach(c => { if(!m.has(c.series)) m.set(c.series, []); m.get(c.series).push(item(c)); });
@@ -788,8 +795,8 @@ function drawList(){
     const on = c => st.anchor?.side === "coil" && st.anchor.id === c.coil_id;
     item = c => `<button class="pi${on(c) ? " on" : ""}${ac ? " wm" : ""}" data-pick-coil="${esc(c.coil_id)}">
       ${ac ? mk(judge(c, ac.idv, ac.kind).s, 26) : ""}<span class="pn">${esc(c.group)}${sizeChip(c)}</span><span class="pv num">${reqText(c)}</span><span class="pm">${esc(c.manufacturer)}${sizeParts(c)?.rest ? " · " + esc(sizeParts(c).rest) : ""}</span></button>`;
-    const lc = st.last.coil && coilById(JSON.parse(st.last.coil));
-    if(lc && !on(lc) && !(st.anchor?.side === "cat" && st.partner === lc.coil_id) && !(view === "stock" && inStock("coil", lc.coil_id))) lastItem = item(lc);
+    const lc = st.last.coil.map(s => coilById(JSON.parse(s))).find(c => c && !on(c) && !(st.anchor?.side === "cat" && st.partner === c.coil_id));
+    if(lc && !(view === "stock" && inStock("coil", lc.coil_id))) lastItem = item(lc);
     shown = view === "stock" ? DATA.coils.filter(c => inStock("coil", c.coil_id)) : DATA.coils.filter(c => !q || COIL_HAY[c.coil_id].includes(q));
     SURF_ORDER.forEach(s => { const l = shown.filter(c => c.surface === s); if(l.length) gs.push([SURF[s], l.map(item)]); });
   }
@@ -811,7 +818,8 @@ function stockEditHtml(){
   const order = side === "cat" ? [...m.keys()] : SURF_ORDER.map(s => SURF[s]).filter(k => m.has(k));
   return `<div class="seg" role="group" aria-label="編集するもの"><button data-stock-side="cat" aria-pressed="${side === "cat"}">カテーテル</button><button data-stock-side="coil" aria-pressed="${side === "coil"}">コイル</button></div>
     <p class="fine">施設で使う品にチェック。選ぶ画面の最初に並びます。チェックはすぐ保存されます。</p>
-    <p class="scount" id="scount" aria-live="polite">${side === "cat" ? "カテーテル" : "コイル"} <b class="num">${st.stock[side].length}</b>／<span class="num">${all.length}</span></p>
+    <div class="scount"><p id="scount" aria-live="polite">${side === "cat" ? "カテーテル" : "コイル"} <b class="num">${st.stock[side].length}</b>／<span class="num">${all.length}</span></p><button class="lnk" data-stock-clear="${side}"${st.stock[side].length ? "" : " hidden"}>全部外す</button></div>
+    ${ov.clearAsk ? `<div class="sclear" role="alert"><p>${side === "cat" ? "カテーテル" : "コイル"}のマイ在庫 <b class="num">${st.stock[side].length}</b> 件を全部外しますか？</p><div class="acts"><button class="btn primary" data-stock-clear-go="${side}">全部外す</button><button class="btn" data-stock-clear-no>やめる</button></div></div>` : ""}
     <div class="plist">${order.map(k => `<div class="pg"><h3>${esc(k)}</h3><div class="list">${m.get(k).map(ck).join("")}</div></div>`).join("")}</div>
     <button class="btn primary sdone" data-stock-done>完了</button>`;
 }
@@ -914,11 +922,17 @@ document.addEventListener("click", e => {
   /* マイ在庫の編集：その場でチェックだけ切り替える（一覧の位置を動かさない） */
   if(d.stockTog){
     toggleStock(d.stockTog, d.sid); render();
+    if(ov.clearAsk){ ov.clearAsk = false; $(".sclear")?.remove(); }
     t.setAttribute("aria-checked", inStock(d.stockTog, d.sid));
     $("#scount b").textContent = st.stock[d.stockTog].length;
+    $("[data-stock-clear]").hidden = !st.stock[d.stockTog].length;
     return;
   }
-  if(d.stockSide){ ov.side = d.stockSide; drawOverlay(); return; }
+  if(d.stockSide){ ov.side = d.stockSide; ov.clearAsk = false; drawOverlay(); return; }
+  /* 全部外す：その場で確かめてから外す */
+  if(d.stockClear){ ov.clearAsk = true; drawOverlay(); $("[data-stock-clear-no]")?.focus(); return; }
+  if(d.stockClearNo !== undefined){ ov.clearAsk = false; drawOverlay(); return; }
+  if(d.stockClearGo){ st.stock[d.stockClearGo] = []; st.onlyStock = false; save(); ov.clearAsk = false; render(); drawOverlay(); $("#live").textContent = "マイ在庫を全部外しました"; return; }
   if(d.stockEdit !== undefined){
     const back = ov?.type === "pick" ? ov : null;
     if(back){ try{ history.pushState({cc:2}, ""); subPushed = true; }catch(e){ subPushed = false; } }
@@ -945,8 +959,8 @@ document.addEventListener("click", e => {
   if(d.mid){ $("#mid").value = d.mid; useManual(d.mid); return; }
   if(d.pickCat){ pickCat(JSON.parse(d.pickCat)); return; }
   if(d.pickCoil){ pickCoil(d.pickCoil); return; }
-  if(d.pairCoil){ setPartner(d.pairCoil); render(); openPair(resolveCat(st.anchor.key), coilById(d.pairCoil)); return; }
-  if(d.pairCat){ const k = JSON.parse(d.pairCat); setPartner(k); render(); openPair(resolveCat(k), coilById(st.anchor.id)); return; }
+  if(d.pairCoil){ remember("coil", d.pairCoil); setPartner(d.pairCoil); render(); openPair(resolveCat(st.anchor.key), coilById(d.pairCoil)); return; }
+  if(d.pairCat){ const k = JSON.parse(d.pairCat); remember("cat", k); setPartner(k); render(); openPair(resolveCat(k), coilById(st.anchor.id)); return; }
 });
 /* スマホのアプリは裏から戻っても読み直さないことが多いので、戻ったときにも12時間の規則を当てる（シートを開いている間は外さない） */
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && !ov && expire()) render(); });
