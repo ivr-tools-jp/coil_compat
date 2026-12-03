@@ -1,7 +1,7 @@
 /* オフライン用の Service Worker。キャッシュ名と ASSETS の中身は build.py が埋める。
    キャッシュ優先：画面・フォント・アイコンは手元の写しをすぐ出す（電波が弱くても待たない）。
    データや画面を直すと sw.js の中身（キャッシュ名）が変わり、ブラウザが新しい版を裏で受け取る。
-   受け取ったら画面の下に「新しいデータがあります」を出し、押されたら切り替えて読み直す（tail.html）。 */
+   受け取ったらすぐ有効になり、画面は使っていない間（開いた直後・裏から戻った直後）に読み直す（tail.html）。 */
 const CACHE = "cc-__VERSION__";
 const ASSETS = __ASSETS__;
 const TOP = new URL("./", self.location).pathname;  /* 公開版のトップ（…/coil_compat/） */
@@ -12,9 +12,10 @@ self.addEventListener("install", e => {
     const res = await fetch(new Request(u + (u.includes("?") ? "&" : "?") + "v=__VERSION__", {cache:"reload"}));
     if(!res.ok) throw new Error(u + " " + res.status);
     await c.put(u, res);
-  }))));
+  }))).then(() => self.skipWaiting()));  /* 受け取ったらすぐ有効に。画面の読み直しは tail.html が使っていない間に行う */
 });
 
+/* 前の版の画面（「更新する」ボタン）から送られてくる合図。今の画面は送らない */
 self.addEventListener("message", e => { if(e.data === "skip") self.skipWaiting(); });
 
 self.addEventListener("activate", e => {

@@ -287,12 +287,12 @@ footer button{border:0;background:none;padding:0;color:var(--accent);text-decora
 .share-msg{font-size:14px;font-weight:700;flex:1 1 100%}
 .share-url{width:100%;min-height:var(--tap);border:2px solid var(--line);border-radius:12px;background:var(--surface);padding:0 10px;font-size:14px}
 .terms p{margin:0 0 12px;font-size:15px;line-height:1.7}
-/* 更新の知らせ（公開版の Service Worker が新しいデータを受け取ったとき） */
-.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;width:calc(100% - 24px);max-width:536px;display:flex;align-items:center;gap:12px;background:var(--surface);border:2px solid var(--accent);border-radius:var(--r);padding:8px 8px 8px 16px;box-shadow:var(--shadow);font-weight:700;font-size:15px}
+/* 新しいデータに自動で切り替えたあとの知らせ（公開版のみ。tail.html が出す） */
+.upd{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--accent-soft);border-radius:12px;padding:8px 10px;font-size:14px;font-weight:700}
 .upd[hidden]{display:none}
 .notice{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--warn-soft);color:var(--fg);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700}
 .notice span{flex:1 1 14em}
-.upd span{flex:1}
+.upd span{flex:1 1 14em}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -308,6 +308,7 @@ footer button{border:0;background:none;padding:0;color:var(--accent);text-decora
   </header>
   <p class="caution">内径の数値だけで照らし合わせた参考情報です。使う前に最新の添付文書を確認してください。<button data-terms>ご利用にあたって</button></p>
 
+  <p class="upd" id="upd" role="status" hidden><span></span><button class="btn" id="upd-x">閉じる</button></p>
   <section class="pair" id="pair" aria-label="選んでいるもの"></section>
   <main id="out"></main>
 
@@ -322,14 +323,13 @@ footer button{border:0;background:none;padding:0;color:var(--accent);text-decora
   </footer>
 </div>
 
-<div class="upd" id="upd" role="status" hidden><span>新しいデータがあります</span><button class="btn primary" id="upd-go">更新する</button></div>
 
 <div class="sheet" id="sheet" hidden>
   <div class="scrim" data-close></div>
   <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <div class="sh-top" id="sh-top">
       <div class="grab" aria-hidden="true"></div>
-      <div class="sh-head"><h2 id="sheet-title" tabindex="-1"></h2><button class="btn" data-close>閉じる</button></div>
+      <div class="sh-head"><h2 id="sheet-title" tabindex="-1"></h2><button class="btn" id="sh-x" data-close>閉じる</button></div>
     </div>
     <div class="sh-body" id="sheet-body"></div>
   </div>
@@ -469,7 +469,7 @@ function readLink(){
   const p = new URLSearchParams(location.hash.slice(1));
   try{ history.replaceState(null, "", location.href.split("#")[0]); }catch(e){}
   const cs = p.get("c"), os = p.get("o"), c = cs ? catKeyParse(cs) : null, o = os && coilById(os) ? os : null;
-  notice = (cs && !c) || (os && !o) ? "共有リンクの製品の一部が、この画面のデータにありません。データの版が違うかもしれません。画面の下に「新しいデータがあります」が出たら更新してください。"
+  notice = (cs && !c) || (os && !o) ? "共有リンクの製品の一部が、この画面のデータにありません。データの版が違うかもしれません。アプリを閉じて開き直すと、最新のデータに切り替わります。"
     : p.get("v") && p.get("v") !== DATA.ver ? "この共有リンクは、いま開いている画面と別の版のデータで作られています。送った人と判定が違うことがあります。" : "";
   if(p.get("a") === "coil" && o){ st.anchor = {side:"coil", id:o}; st.partner = c; }
   else if(c){ st.anchor = {side:"cat", key:c}; st.partner = o; }
@@ -722,7 +722,9 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && ov) closeOv
 })();
 
 function drawOverlay(){
-  const b = $("#sheet-body"), t = $("#sheet-title");
+  const b = $("#sheet-body"), t = $("#sheet-title"), x = $("#sh-x");
+  /* マイ在庫の編集は、上の右の「完了」で終わる（一覧が長く、下の完了は見つけにくいため） */
+  x.textContent = ov.type === "stock" ? "完了" : "閉じる"; x.classList.toggle("primary", ov.type === "stock");
   if(ov.type === "terms"){
     t.textContent = "ご利用にあたって";
     b.innerHTML = `<div class="terms"><ol>${TERMS.map(x => `<li>${x}</li>`).join("")}</ol></div><button class="btn primary" data-ack data-close>わかりました</button>`;
@@ -732,7 +734,7 @@ function drawOverlay(){
   if(ov.type === "stock"){ t.textContent = "マイ在庫を編集"; b.innerHTML = stockEditHtml(); b.scrollTop = 0; return; }
   if(ov.type === "install"){
     t.textContent = "ホーム画面に追加";
-    b.innerHTML = `<div class="terms"><p>ホーム画面に追加すると、アプリのように開けて、電波のない場所でも使えます（一度開いたあと）。データが新しくなったときは、画面の下に「新しいデータがあります」と出ます。</p>${installHow()}</div>`;
+    b.innerHTML = `<div class="terms"><p>ホーム画面に追加すると、アプリのように開けて、電波のない場所でも使えます（一度開いたあと）。データが新しくなったときは、次に開いたときに自動で切り替わります。</p>${installHow()}</div>`;
     return;
   }
   const other = st.anchor && st.anchor.side !== ov.side;

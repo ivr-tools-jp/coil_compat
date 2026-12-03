@@ -27,7 +27,7 @@ def load(name):
 
 def built_date():
     """「データ作成」の日付＝画面かデータを最後に直したコミットの日。ビルドした日にすると、
-    README を直しただけの push でも毎日中身が変わり「新しいデータがあります」が出てしまう。
+    README を直しただけの push でも毎日中身が変わり新しい版への切り替えが起きてしまう。
     （Actions では checkout に fetch-depth: 0 が要る）"""
     try:
         d = subprocess.run(["git", "log", "-1", "--format=%cs", "--", "data", "app"], cwd=ROOT,
