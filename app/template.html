@@ -469,7 +469,7 @@ function readLink(){
   const p = new URLSearchParams(location.hash.slice(1));
   try{ history.replaceState(null, "", location.href.split("#")[0]); }catch(e){}
   const cs = p.get("c"), os = p.get("o"), c = cs ? catKeyParse(cs) : null, o = os && coilById(os) ? os : null;
-  notice = (cs && !c) || (os && !o) ? "共有リンクの製品の一部が、この画面のデータにありません。データの版が違うかもしれません。アプリを閉じて開き直すと、最新のデータに切り替わります。"
+  notice = (cs && !c) || (os && !o) ? "共有リンクの製品の一部が、この画面のデータにありません。送った人のデータの方が新しいかもしれません。あとでアプリを開き直してから、もう一度リンクを開いてください。"
     : p.get("v") && p.get("v") !== DATA.ver ? "この共有リンクは、いま開いている画面と別の版のデータで作られています。送った人と判定が違うことがあります。" : "";
   if(p.get("a") === "coil" && o){ st.anchor = {side:"coil", id:o}; st.partner = c; }
   else if(c){ st.anchor = {side:"cat", key:c}; st.partner = o; }

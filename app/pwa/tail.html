@@ -1,38 +1,37 @@
 <script>
-/* Service Worker の登録と、新しい版への自動の切り替え。
-   sw.js は新しい版を受け取るとすぐ有効になる（待たない）。画面の読み直しは、使っている最中にはしない：
-   開いた直後・裏から戻った直後（10秒以内）で、まだ画面に触れておらず、シートも開いていないときだけ。
-   間に合わなければ、次に開いたとき・裏から戻ったときに新しい版になる。
-   データ作成日が前に開いたときと変わっていたら、上に「データを新しくしました」を出す（押す操作は要らない）。 */
+/* Service Worker の登録と、新しい版への切り替え（押す操作は要らない）。
+   使っている最中の画面は入れ替えない。新しい版は、画面が見えていないときに sw.js が有効にする。
+   開いたままの画面は前の版のまま動き、閉じて開き直したとき、または30分以上裏にいて戻ったときに読み直す
+   （判定などのシートを開いている・「もとに戻す」や共有リンクの注意が出ているときは読み直さない）。
+   データが前に開いたときと変わっていたら、上に「データを新しくしました」を出す。 */
 (() => {
   const box = document.getElementById("upd");
   document.getElementById("upd-x").onclick = () => { box.hidden = true; };
   try {
-    const built = document.getElementById("built").textContent, before = localStorage.getItem("cc-built");
-    if (before && before !== built) {
-      box.querySelector("span").textContent = `データを新しくしました（データ作成 ${built}）`;
+    const before = localStorage.getItem("cc-ver");
+    if (before && before !== DATA.ver) {
+      box.querySelector("span").textContent = `データを新しくしました（データ作成 ${DATA.built}）`;
       box.hidden = false;
     }
-    localStorage.setItem("cc-built", built);
+    localStorage.setItem("cc-ver", DATA.ver);
   } catch (e) {}
   if (!("serviceWorker" in navigator)) return;
-  addEventListener("load", async () => {
-    try {
-      const had = !!navigator.serviceWorker.controller;  /* 初めて開いたときは読み直さない */
-      const reg = await navigator.serviceWorker.register("sw.js");
-      let since = Date.now(), touched = false, pending = false, reloaded = false;
-      const quiet = () => !touched && Date.now() - since < 10000 && document.getElementById("sheet").hidden && document.visibilityState === "visible";
-      const go = () => { if (pending && !reloaded && quiet()) { reloaded = true; location.reload(); } };
-      ["pointerdown", "keydown"].forEach(t => addEventListener(t, () => { touched = true; }, true));
-      navigator.serviceWorker.addEventListener("controllerchange", () => { if (had) { pending = true; go(); } });
-      /* ホーム画面から開き直したとき（裏から戻ったとき）：切り替え待ちなら読み直し、なければ新しい版を探す */
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState !== "visible") return;
-        since = Date.now(); touched = false;
-        go();
-        if (!pending) reg.update().catch(() => {});
-      });
-    } catch (e) {}
+  const sw = navigator.serviceWorker, LONG = 30 * 60 * 1000;
+  let first = !sw.controller, pending = false, hiddenAt = 0, checked = Date.now(), reg = null;
+  /* 初めて入れたときの最初の切り替え（clients.claim）は読み直さない */
+  sw.addEventListener("controllerchange", () => { if (first) { first = false; return; } pending = true; });
+  const safe = () => document.getElementById("sheet").hidden && !st.prev && !notice;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      hiddenAt = Date.now();
+      if (reg && reg.waiting) reg.waiting.postMessage("skip");
+      return;
+    }
+    const away = hiddenAt ? Date.now() - hiddenAt : 0;
+    if (pending && away >= LONG && safe()) { location.reload(); return; }
+    /* 新しい版を探すのは30分に1回まで（電波が弱いと毎回全部を取り直すため）。開き直したときはブラウザが探す */
+    if (!pending && reg && Date.now() - checked >= LONG) { checked = Date.now(); reg.update().catch(() => {}); }
   });
+  addEventListener("load", () => { sw.register("sw.js").then(r => { reg = r; }).catch(() => {}); });
 })();
 </script>
