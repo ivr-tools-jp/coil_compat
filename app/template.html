@@ -273,7 +273,6 @@ footer button{border:0;background:none;padding:0;color:var(--accent);text-decora
 .ck .pn{font-weight:700;min-width:0;overflow-wrap:anywhere} .ck .pm{grid-column:2;font-size:13px;color:var(--muted)}
 .scount{margin:8px 2px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted)} .scount p{margin:0} .scount b{color:var(--fg);font-size:16px}
 .sclear{margin:0 2px 12px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface-2)} .sclear p{margin:0 0 8px}
-.sdone{width:100%;margin-top:16px}
 .tag.stk{background:var(--surface-2);color:var(--fg);border:1px solid var(--line-strong)}
 .stockseg{margin-top:10px}
 .stockbar{margin:10px 2px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
@@ -822,8 +821,7 @@ function stockEditHtml(){
     <p class="fine">施設で使う品にチェック。選ぶ画面の最初に並びます。チェックはすぐ保存されます。</p>
     <div class="scount"><p id="scount" aria-live="polite">${side === "cat" ? "カテーテル" : "コイル"} <b class="num">${st.stock[side].length}</b>／<span class="num">${all.length}</span></p><button class="lnk" data-stock-clear="${side}"${st.stock[side].length ? "" : " hidden"}>全部外す</button></div>
     ${ov.clearAsk ? `<div class="sclear" role="alert"><p>${side === "cat" ? "カテーテル" : "コイル"}のマイ在庫 <b class="num">${st.stock[side].length}</b> 件を全部外しますか？</p><div class="acts"><button class="btn primary" data-stock-clear-go="${side}">全部外す</button><button class="btn" data-stock-clear-no>やめる</button></div></div>` : ""}
-    <div class="plist">${order.map(k => `<div class="pg"><h3>${esc(k)}</h3><div class="list">${m.get(k).map(ck).join("")}</div></div>`).join("")}</div>
-    <button class="btn primary sdone" data-stock-done>完了</button>`;
+    <div class="plist">${order.map(k => `<div class="pg"><h3>${esc(k)}</h3><div class="list">${m.get(k).map(ck).join("")}</div></div>`).join("")}</div>`;
 }
 const parseIn = s => { const v = parseFloat(String(s).normalize("NFKC")); return isFinite(v) ? v : null; };
 const okId = v => v != null && v >= ID_MIN && v <= ID_MAX;
@@ -940,7 +938,6 @@ document.addEventListener("click", e => {
     if(back){ try{ history.pushState({cc:2}, ""); subPushed = true; }catch(e){ subPushed = false; } }
     showOverlay({type:"stock", side:d.stockEdit || "coil", back}); return;
   }
-  if(d.stockDone !== undefined){ closeOverlay(); return; }
   if(d.pview){ ov.view = d.pview === "1" ? "stock" : "all"; drawList(); $("#sheet-body").scrollTop = 0; return; }
   if(d.restore !== undefined){ const p = st.prev; st.anchor = p.anchor; st.partner = p.partner; st.t = Date.now(); st.prev = null; save(); render(); return; }
   if(d.noticeX !== undefined){ notice = ""; render(); return; }
