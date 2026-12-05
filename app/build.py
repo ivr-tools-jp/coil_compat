@@ -53,6 +53,17 @@ bad = [r.get("coil_id") or r.get("cat_id") for r in rows if r.get("checked_date"
 if bad:
     sys.exit(f"checked_date の形が YYYY-MM-DD でない行: {', '.join(bad)}")
 data["checked"] = min((r["checked_date"] for r in rows if r.get("checked_date")), default="")
+# 形・役割の札は決まった言葉だけ（打ち間違いで変な札が出ないように）。形の札は全行に要る（分からないときは「記載なし」）
+SHAPES = {"3D", "ヘリカル", "テトラ", "ダイヤモンド", "ウェーブ", "J字", "記載なし"}
+ROLES = {"フレーミング", "フィリング", "フィニッシング", "パッキング"}
+bad = []
+for r in data["coils"]:
+    sh = [x.strip() for x in r.get("shapes", "").split(";") if x.strip()]
+    ro = [x.strip().removeprefix("一部") for x in r.get("roles", "").split(";") if x.strip()]
+    if not sh or set(sh) - SHAPES or set(ro) - ROLES or ("記載なし" in sh and len(sh) > 1):
+        bad.append(r["coil_id"])
+if bad:
+    sys.exit(f"shapes・roles が決まった言葉でない行（docs/codebook.md）: {', '.join(bad)}")
 data["unchecked"] = sum(1 for r in rows if not r.get("checked_date"))  # 照合日のない行（画面に「未照合あり」と出す）
 if data["unchecked"]:
     print(f"注意：照合日（checked_date）のない行が {data['unchecked']} 行あります")

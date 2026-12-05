@@ -30,6 +30,8 @@ COIL_HINT = {
     "AZ-CX35": "p1 の表「コイル外径／ガイディングカテーテル内径」。20分は p3 (9)",
     "AZ-S3D": "p1 の表「マイクロカテーテルの内径」。30分は p3 (11)",
     "AZ-HP": "p1 の表「マイクロカテーテルの内径」。10分は p3 (11)",
+    "AZ-18": "p1 右の表「コイル外径／最小適用マイクロカテーテル内径」18型 0.021 インチ（上限の記載なし）。3分は p3 (9)。版は p1 左上",
+    "AZ-35": "p1 右の表「コイル外径／最小適用ガイディングカテーテル内径」35型 0.038 インチ（上限の記載なし）。3分は p3 (9)。版は p1 左上",
     "BS-IL18": "p1「内径0.53mm（0.021inch）のマイクロカテーテルを…」",
     "BS-IL35": "内径の数値が無いこと、Imager II 推奨の記載",
     "BS-EMB-F": "【使用方法等】の適合マイクロカテーテル内径（画像 PDF）",
@@ -110,6 +112,10 @@ def coil_items(r):
         ("jp_trade_name", "販売名", r["jp_trade_name"]),
         ("approval_no", "承認番号", r["approval_no"]),
         ("source_date", "添付文書の改訂日・版", r["source_date"]),
+        ("shapes", "形の札", r["shapes"].replace(";", "・")),
+        ("roles", "役割の札", r["roles"].replace(";", "・") or "（なし）"),
+        ("shape_detail", "形・役割の内訳", r["shape_detail"]),
+        ("shape_source", "形の出典", r["shape_source"]),
     ]
     return f
 
@@ -128,6 +134,29 @@ def cat_items(r):
         ("source_date", "添付文書の改訂日・版", r["source_date"]),
     ]
 
+# 形の札の資料（2026-12-05 取得。写しは docs/ifu の末尾 _2612）
+TERUMO_CAT = ("形：テルモ 国内カタログ", "https://crmjapan.terumo.co.jp/tis/ioembo-azur-azur/catalog/pdf/azur-newversion-catalog.pdf")
+TGT_GUIDE = ("形：ストライカー 国内の選び方ガイド", "https://media-assets.stryker.com/is/image/stryker/Target%20Detachable%20Coils%20Selejtion%20guide%20JP?$max_width_1440$")
+MHLW_2019 = ("同じ製品の根拠：国内の自主回収 2019（品番 MV-AZ…）", "https://www.mhlw.go.jp/topics/bukyoku/iyaku/kaisyu/2019/kaisyuu2019-2-9196.html")
+CONCERTO_US = ("形：Medtronic 米国の注文表", "https://www.medtronic.com/en-us/healthcare-professionals/products/cardiovascular/peripheral-embolization/concerto-detachable-coil-system.html")
+SHAPE_LINKS = {
+    "AZ-CX18": [TERUMO_CAT, ("形：Terumo 欧州 製品ページ", "https://terumo-europe.com/en-emea/products/azur%E2%84%A2-cx-peripheral-coil-system")],
+    "AZ-CX35": [TERUMO_CAT, ("形：Terumo 欧州 製品ページ", "https://terumo-europe.com/en-emea/products/azur%E2%84%A2-cx-peripheral-coil-system"), ("形：Terumo 米国 製品ページ（0.035 の品番あり）", "https://terumois.com/products/embolics/azur-cx.html")],
+    "AZ-18": [TERUMO_CAT, ("形：FDA データベースの製品名（Detachable 18, Helical）", "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=178675"), MHLW_2019],
+    "AZ-35": [TERUMO_CAT, ("形：FDA データベースの製品名（Detachable 35, Helical）", "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?ID=178665"), MHLW_2019],
+    "AZ-S3D": [TERUMO_CAT],
+    "AZ-HP": [("役割：Terumo 米国 製品ページ", "https://www.terumois.com/products/embolics/azur-hydropack.html")],
+    "BS-IL18": [("形：ボストン 国内製品ページ", "https://www.bostonscientific.com/jp-JP/products/coil/Interlock.html")],
+    "BS-IL35": [("形：ボストン 国内製品ページ", "https://www.bostonscientific.com/jp-JP/products/coil/Interlock35.html")],
+    "BS-EMB-F": [("形：ボストン 国内製品ページ", "https://www.bostonscientific.com/jp-JP/products/coil/Embold.html")],
+    "BS-EMB-PS": [("形：ボストン 国内製品ページ", "https://www.bostonscientific.com/jp-JP/products/coil/Embold.html")],
+    "SK-TGT": [TGT_GUIDE, ("役割：ストライカー Target 3D", "https://www.stryker.com/jp/ja/neurovascular/products/target--3d-detachable-coils.html"), ("360 の説明：ストライカー Target 360", "https://www.stryker.com/jp/ja/neurovascular/products/target--360-detachable-coils.html")],
+    "SK-TGT-TET": [TGT_GUIDE],
+    "SK-TGT-XXL": [TGT_GUIDE, ("360 の説明：ストライカー Target 360", "https://www.stryker.com/jp/ja/neurovascular/products/target--360-detachable-coils.html")],
+    "MD-CON-P-S": [CONCERTO_US], "MD-CON-P-L": [CONCERTO_US], "MD-CON-N-S": [CONCERTO_US], "MD-CON-N-L": [CONCERTO_US],
+    "PNB-PC400-POD": [("役割：Penumbra 欧州 POD", "https://www.penumbrainc.com/eu/products/pod-system/")],
+}
+
 SRC_TYPE = {"ifu_jp": "国内添付文書", "catalog_jp": "国内カタログ", "foreign": "海外資料"}
 
 def main():
@@ -137,6 +166,7 @@ def main():
         links = [("添付文書（PMDA）", pmda(s)) for s in refs if pmda(s)]
         if r["series"] == "i-ED":
             links.append(("カネカ カタログ", "https://www.kaneka-med.jp/medicalstaff/products/1_intervention/1_cerebrovascular/1_embolic-coil/1_ied-coil/"))
+        links += SHAPE_LINKS.get(r["coil_id"], [])
         local = [s for s in refs if not s.startswith("pmda_")]
         data.append(dict(
             id=r["coil_id"], kind="coil", title=r["group"],

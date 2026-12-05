@@ -11,6 +11,8 @@ URL は `https://www.pmda.go.jp/PmdaSearch/kikiDetail/ResultDataSetPDF/<ファ�
 | AZUR CX35 | 同 ＡＺＵＲ ＣＸ35 | 22800BZX00396000 | 2026-01 第2版 | pmda_470034_22800BZX00396000_A_01_03 |
 | AZUR Soft3D | 同 ＡＺＵＲ Ｓｏｆｔ３Ｄ | 30300BZX00162000 | 2026-01 第2版 | pmda_470034_30300BZX00162000_A_01_03 |
 | AZUR HydroPack | 同 AZUR HydroPack | 30500BZX00016000 | 2026-07 第1版 | pmda_470034_30500BZX00016000_A_01_01 |
+| AZUR18 | テルモ末梢血管塞栓用コイルシステム | 22400BZX00366000 | 2026-01 第5版 | pmda_470034_22400BZX00366000_A_01_07（2026-12-05 テルモのサイトから取得） |
+| AZUR35 | 同 ＡＺＵＲ ３５ | 23000BZX00020000 | 2026-01 第2版 | pmda_470034_23000BZX00020000_A_01_03（同） |
 | Interlock-18 | Fibered IDC コイル | 22100BZX01103000 | 2026-04 第7版 | pmda_300500_22100BZX01103000_A_01_07 |
 | Interlock-35 | Interlock-35 コイル | 22600BZX00207000 | 2026-04 第5版 | pmda_300500_22600BZX00207000_A_01_05 |
 | EMBOLD | EMBOLD コイル | 30400BZX00284000 | 2026-09 第3版 | pmda_300500_30400BZX00284000_A_01_03 |
@@ -57,3 +59,20 @@ URL は `https://www.pmda.go.jp/PmdaSearch/kikiDetail/ResultDataSetPDF/<ファ�
 | EMBOLD の試験済みマイクロカテーテル | https://bostonscientific.com/en-US/medical-specialties/interventional-radiology/interventional-oncology/embold-detachable-coil-system/competitor-comparison.html |
 | Concerto の形状とサイズ区分（CIRSE 2024 資料） | https://cirsecongress.cirse.org/wp-content/uploads/sites/4/2024/07/EMT.CP_.pdf |
 | AZUR CX 18 米国 IFU | https://terumois.com/en-us/product/azur-cx/documents/azur-cx-18-ifu.pdf |
+
+## コイルの形（2026-12-05 取得。写しは docs/ifu の末尾 _2612）
+| 製品 | 資料 | URL |
+|---|---|---|
+| AZUR（CX18・CX35・Soft3D・18・35） | テルモ 国内カタログ（新プッシャー版） | https://crmjapan.terumo.co.jp/tis/ioembo-azur-azur/catalog/pdf/azur-newversion-catalog.pdf |
+| AZUR CX | Terumo 欧州 製品ページ（Complex shape） | https://terumo-europe.com/en-emea/products/azur%E2%84%A2-cx-peripheral-coil-system |
+| AZUR CX（0.018・0.035） | Terumo 米国 製品ページ | https://terumois.com/products/embolics/azur-cx.html |
+| AZUR18・35 | 米国 FDA のデータベースにある製品名（Detachable 18／35, Helical HydroCoil）。国内の同じ自主回収（2019-12、品番 MV-AZ…）で同じ製品と判断：https://www.mhlw.go.jp/topics/bukyoku/iyaku/kaisyu/2019/kaisyuu2019-2-9196.html | https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=178675 , https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?ID=178665 |
+| AZUR HydroPack | Terumo 米国 製品ページ（packing coil） | https://www.terumois.com/products/embolics/azur-hydropack.html |
+| Target | ストライカー 国内の選び方ガイド（画像） | https://media-assets.stryker.com/is/image/stryker/Target%20Detachable%20Coils%20Selejtion%20guide%20JP?$max_width_1440$ |
+| Target 3D・360・Tetra・Helical | ストライカー 国内製品ページ | https://www.stryker.com/jp/ja/neurovascular/products/target--3d-detachable-coils.html ほか |
+| Interlock-18・35 | ボストン 国内製品ページ | https://www.bostonscientific.com/jp-JP/products/coil/Interlock.html , https://www.bostonscientific.com/jp-JP/products/coil/Interlock35.html |
+| EMBOLD | ボストン 国内製品ページ（品ぞろえの画像） | https://www.bostonscientific.com/jp-JP/products/coil/Embold.html |
+| Concerto | Medtronic 米国の注文表（Helix・3D） | https://www.medtronic.com/en-us/healthcare-professionals/products/cardiovascular/peripheral-embolization/concerto-detachable-coil-system.html |
+| PC400 POD | Penumbra 欧州 POD | https://www.penumbrainc.com/eu/products/pod-system/ |
+| PC400 SMART（使っていない：国内と形が違う） | Penumbra 欧州 SMART COIL | https://www.penumbrainc.com/eu/products/smart-coil-system/ |
+| i-ED | カネカメディックス 製品ページ | https://www.kaneka-med.jp/medicalstaff/products/1_intervention/1_cerebrovascular/1_embolic-coil/1_ied-coil/index.html |
