@@ -86,6 +86,8 @@ h2.sec{font-size:12px;letter-spacing:.1em;color:var(--muted);margin:22px 0 8px;f
 .b{border:1px solid var(--line);background:var(--surface);border-radius:8px;min-width:58px;min-height:38px;padding:4px 10px;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--muted)}
 .b.ok[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--surface)}
 .b.ng[aria-pressed="true"]{background:var(--flag);border-color:var(--flag);color:var(--surface)}
+.ev{grid-column:1 / -1;font-size:13px;background:var(--accent-soft);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.ev b{font-weight:700}
 .ai{grid-column:1 / -1;font-size:12px;color:var(--muted)}
 .ai b{font-weight:700}
 .ai.mismatch{color:var(--flag)} .ai.fixed{color:var(--accent)} .ai.not_found{color:var(--warn)}
@@ -190,6 +192,9 @@ function buildCard(r) {
       a.append("AI 再確認：", el("b", {text: lab}), extra ? "　" + extra : "");
       row.append(a);
     }
+    if (i.ev) row.append(el("div", {class: "ev"},
+      el("div", {}, el("b", {text: "見る所："}), i.ev[0]),
+      el("div", {}, el("b", {text: "資料の言葉："}), "「" + i.ev[1] + "」")));
     row.append(fx);
     items.append(row);
   }

@@ -135,7 +135,7 @@ def cat_items(r):
     ]
 
 # 形の札の資料（2026-12-05 取得。写しは docs/ifu の末尾 _2612）
-TERUMO_CAT = ("形：テルモ 国内カタログ", "https://crmjapan.terumo.co.jp/tis/ioembo-azur-azur/catalog/pdf/azur-newversion-catalog.pdf")
+TERUMO_CAT = ("形：テルモ 国内カタログ（4枚目）", "https://crmjapan.terumo.co.jp/tis/ioembo-azur-azur/catalog/pdf/azur-newversion-catalog.pdf#page=4")
 TGT_GUIDE = ("形：ストライカー 国内の選び方ガイド", "https://media-assets.stryker.com/is/image/stryker/Target%20Detachable%20Coils%20Selejtion%20guide%20JP?$max_width_1440$")
 MHLW_2019 = ("同じ製品の根拠：国内の自主回収 2019（品番 MV-AZ…）", "https://www.mhlw.go.jp/topics/bukyoku/iyaku/kaisyu/2019/kaisyuu2019-2-9196.html")
 CONCERTO_US = ("形：Medtronic 米国の注文表", "https://www.medtronic.com/en-us/healthcare-professionals/products/cardiovascular/peripheral-embolization/concerto-detachable-coil-system.html")
@@ -144,7 +144,7 @@ SHAPE_LINKS = {
     "AZ-CX35": [TERUMO_CAT, ("形：Terumo 欧州 製品ページ", "https://terumo-europe.com/en-emea/products/azur%E2%84%A2-cx-peripheral-coil-system"), ("形：Terumo 米国 製品ページ（0.035 の品番あり）", "https://terumois.com/products/embolics/azur-cx.html")],
     "AZ-18": [TERUMO_CAT, ("形：FDA データベースの製品名（Detachable 18, Helical）", "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=178675"), MHLW_2019],
     "AZ-35": [TERUMO_CAT, ("形：FDA データベースの製品名（Detachable 35, Helical）", "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?ID=178665"), MHLW_2019],
-    "AZ-S3D": [TERUMO_CAT],
+    "AZ-S3D": [("形：テルモ 国内カタログ（3枚目）", "https://crmjapan.terumo.co.jp/tis/ioembo-azur-azur/catalog/pdf/azur-newversion-catalog.pdf#page=3")],
     "AZ-HP": [("役割：Terumo 米国 製品ページ", "https://www.terumois.com/products/embolics/azur-hydropack.html")],
     "BS-IL18": [("形：ボストン 国内製品ページ", "https://www.bostonscientific.com/jp-JP/products/coil/Interlock.html")],
     "BS-IL35": [("形：ボストン 国内製品ページ", "https://www.bostonscientific.com/jp-JP/products/coil/Interlock35.html")],
@@ -155,6 +155,44 @@ SHAPE_LINKS = {
     "SK-TGT-XXL": [TGT_GUIDE, ("360 の説明：ストライカー Target 360", "https://www.stryker.com/jp/ja/neurovascular/products/target--360-detachable-coils.html")],
     "MD-CON-P-S": [CONCERTO_US], "MD-CON-P-L": [CONCERTO_US], "MD-CON-N-S": [CONCERTO_US], "MD-CON-N-L": [CONCERTO_US],
     "PNB-PC400-POD": [("役割：Penumbra 欧州 POD", "https://www.penumbrainc.com/eu/products/pod-system/")],
+    "PNB-PC400-SMART": [("使わない理由：Penumbra 欧州 SMART COIL", "https://www.penumbrainc.com/eu/products/smart-coil-system/")],
+    "KN-IED-10": [], "KN-IED-12": [], "KN-IED-14": [],
+}
+
+# 形の照合の手がかり：見る所と、資料の言葉（照合表で「形の札」の下に出す）
+IL_PAGE = "国内製品ページ（下のリンク）"
+CON_IFU = "国内添付文書 p1 左下の図に「3D コイル」「ヘリカルコイル」。"
+CON_US = "米国ページの注文表：品番の頭 PV＝PGLA、NV＝ナイロン、末尾 -3D／-HELIX が形。下の FAQ に「Helix … designed for packing」「3D … designed for framing」"
+PC_IFU = "国内添付文書 p1 右「形状・構造」の番号つきの形の一覧と、その下の図"
+SHAPE_EV = {
+    "AZ-CX18": ("国内添付文書 p1「コイル形状」の図（名前なし）と、国内カタログ p7（PDF 4枚目）の AZUR CX の図。どちらも径の違う輪が一列に並ぶ形で、形の名前は無い", "（海外）Complex shape with variable diameter loops"),
+    "AZ-CX35": ("国内カタログ p7（PDF 4枚目）：CX18 と CX35 が同じ説明。海外ページ（欧州）の特長の箇条書き", "Complex shape with variable diameter loops"),
+    "AZ-18": ("FDA のページの「Product」欄の製品名。厚労省の回収ページ（2019）の対象品番に MV-AZ8…HL があること（同じ回収＝同じ製品の根拠）", "Terumo AZUR Peripheral Coil System, Detachable 18, Helical HydroCoil Embolization System"),
+    "AZ-35": ("FDA のページの「Product」欄の製品名。厚労省の回収ページ（2019）の対象品番に MV-AZ52030HD があること", "Terumo AZUR Peripheral Coil System, Detachable 35, Helical HydroCoil Embolization System"),
+    "AZ-S3D": ("国内添付文書 p1 の販売名", "テルモ末梢血管塞栓用コイルシステム AZUR Soft3D"),
+    "AZ-HP": ("米国製品ページの見出しと特長の文（形の名前は無く「Universal shape」だけ）", "AZUR HydroPack can be your go-to packing coil／Universal shape reduces amount of inventory required"),
+    "BS-IL18": (IL_PAGE + "の表の「品名」列：36-148〜164・36-192〜196 が 2D ﾍﾘｶﾙ、36-174〜177 が ﾎﾞﾙﾃｯｸｽ ﾀﾞｲｱﾓﾝﾄﾞ", "ｲﾝﾀｰﾛｯｸ ﾌｧｲﾊﾞｰﾄﾞ IDC 2D ﾍﾘｶﾙ 2mm/4cm（36-148）など"),
+    "BS-IL35": (IL_PAGE + "の3つの表（Standard Length 2D／Cube／Diamond Configurations）のカタログ番号と、ページ上部の形の説明", "Framing に適したCube／2D shape：Anchoring / Fillingなどに広く／Diamond：Finishingコイルとして"),
+    "BS-EMB-F": ("国内製品ページと国内添付文書に、形の名前（3D・ヘリカルなど）が無いこと。品ぞろえの表（画像）は径 2〜32mm", "（形の名前なし）"),
+    "BS-EMB-PS": ("国内製品ページと国内添付文書に、形の名前が無いこと。国内ページには Fibered しか載っていない", "（形の名前なし）"),
+    "SK-TGT": ("国内添付文書 p1 右「2．形状・構造及び原理等」の文。選び方ガイドの各表の見出し（Target 360 Soft・XL Helical Soft・3D Shape など）。Target 3D と Target 360 の製品ページの文", "ヘリカル、360、3D、及びテトラの 4 つの形状がある／安定したフレーミングを実現（3D）／コンプレックスコイルのゴールデンスタンダードである360形状"),
+    "SK-TGT-TET": ("選び方ガイドの「Target Tetra Coils」の表（1.5〜3.5mm）。国内添付文書 p1 右の「テトラ」", "テトラ（四面体）形状"),
+    "SK-TGT-XXL": ("選び方ガイドの左上「Target XXL 360 Coils」の表（5〜24mm）", "Target XXL 360 Coils"),
+    "MD-CON-P-S": (CON_IFU + CON_US + "。PV-2〜PV-10 はすべて -3D", "Concerto 3D is a conformable and stable coil in complex shape, designed for framing"),
+    "MD-CON-P-L": (CON_IFU + CON_US + "。PV-12〜18 は -3D と -HELIX、PV-20 は -HELIX だけ", "Concerto Helix … soft coil in helical shape, designed for packing／Concerto 3D … complex shape, designed for framing"),
+    "MD-CON-N-S": (CON_IFU + CON_US + "。NV- はすべて -HELIX（2〜4mm）", "Concerto Helix … soft coil in helical shape, designed for packing"),
+    "MD-CON-N-L": (CON_IFU + CON_US + "。NV- はすべて -HELIX（5〜10mm）", "Concerto Helix … soft coil in helical shape, designed for packing"),
+    "KN-IED-10": ("カネカ カタログ p3 の製品名", "Complex（Silky Soft）"),
+    "KN-IED-12": ("カネカ カタログ p3 の製品名と説明", "Complex Infini／Fillingコンセプトから生まれたマルチユーティリティコイル"),
+    "KN-IED-14": ("カネカ カタログ p3〜4 と製品ページ：3D・ヘリカルなどの形の名前が無いこと", "各タイプ2次径まで緩やかに広がる"),
+    "JL-AV-10": ("国内添付文書 p1 右上の表：「コイル種類」（フレーミング・フィリング・フィニッシング）×「タイプ」（コンプレックス・ヘリカルなど）×品番の頭", "例：フレーミングコイル／コンプレックス／10CFR-"),
+    "JL-AV-18": ("国内添付文書 p1 右上の表の 18CFR- の行", "フレーミングコイル／コンプレックス／18CFR-"),
+    "JL-MEGA": ("国内添付文書 p1 右上の表の 18CMG-・18HMG- の行", "フレーミング・コンプレックス（18CMG-）／フィリング・ヘリカル（18HMG-）"),
+    "PNB-PC400-A": (PC_IFU + "（A 版）", "1) コンプレックス 2) J 3) ヘリカル"),
+    "PNB-PC400-B25": (PC_IFU + "（D 版）", "1) コンプレックス 2) ヘリカル 3) ウェーブ"),
+    "PNB-PC400-B165": (PC_IFU + "（D 版）", "1) コンプレックス 2) ヘリカル 3) ウェーブ"),
+    "PNB-PC400-SMART": (PC_IFU + "（C 版）。海外の SMART COIL は形が違うので使っていないこと（欧州ページ）", "1) コンプレックス 2) ヘリカル／（海外）complex and WAVE coils"),
+    "PNB-PC400-POD": (PC_IFU + "（B 版）。役割は欧州の POD ページの説明", "1) コンプレックス 2) ウェーブ／distal tip is robust to anchor …, proximal portion … to facilitate dense and efficient packing"),
 }
 
 SRC_TYPE = {"ifu_jp": "国内添付文書", "catalog_jp": "国内カタログ", "foreign": "海外資料"}
@@ -175,7 +213,7 @@ def main():
             hint=COIL_HINT.get(r["coil_id"], ""), links=links,
             local=[f"PC の docs/ifu/{s}.pdf" for s in local],
             note=r["note"], verified=r["verified"] == "1",
-            items=[dict(k=k, label=l, v=v, raw=r.get(k, "")) for k, l, v in coil_items(r)],
+            items=[dict(k=k, label=l, v=v, raw=r.get(k, ""), **({"ev": SHAPE_EV[r["coil_id"]]} if k == "shapes" and r["coil_id"] in SHAPE_EV else {})) for k, l, v in coil_items(r)],
         ))
     for r in rows("catheters.csv"):
         links = list(CAT_LINKS.get(r["cat_id"], []))
