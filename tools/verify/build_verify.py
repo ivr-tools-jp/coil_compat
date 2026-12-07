@@ -183,7 +183,7 @@ SHAPE_EV = {
     "MD-CON-N-S": (CON_IFU + CON_US + "。NV- はすべて -HELIX（2〜4mm）", "Concerto Helix … soft coil in helical shape, designed for packing"),
     "MD-CON-N-L": (CON_IFU + CON_US + "。NV- はすべて -HELIX（5〜10mm）", "Concerto Helix … soft coil in helical shape, designed for packing"),
     "KN-IED-10": ("カネカ カタログ p3 の製品名", "Complex（Silky Soft）"),
-    "KN-IED-12": ("カネカ カタログ p3 の製品名と説明", "Complex Infini／Fillingコンセプトから生まれたマルチユーティリティコイル"),
+    "KN-IED-12": ("カネカ カタログ p3 の製品名・説明・写真（プッシャー側を持ち上げた状態だけで、巻いた形の図はない）", "Complex Infini／Open LoopとClosed Loopを組み合わせたコイルデザイン／Fillingコンセプトから生まれたマルチユーティリティコイル"),
     "KN-IED-14": ("カネカ カタログ p3〜4 と製品ページ：3D・ヘリカルなどの形の名前が無いこと", "各タイプ2次径まで緩やかに広がる"),
     "JL-AV-10": ("国内添付文書 p1 右上の表：「コイル種類」（フレーミング・フィリング・フィニッシング）×「タイプ」（コンプレックス・ヘリカルなど）×品番の頭", "例：フレーミングコイル／コンプレックス／10CFR-"),
     "JL-AV-18": ("国内添付文書 p1 右上の表の 18CFR- の行", "フレーミングコイル／コンプレックス／18CFR-"),
