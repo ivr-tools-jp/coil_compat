@@ -165,7 +165,7 @@ CON_IFU = "国内添付文書 p1 左下の図に「3D コイル」「ヘリカ�
 CON_US = "米国ページの注文表：品番の頭 PV＝PGLA、NV＝ナイロン、末尾 -3D／-HELIX が形。下の FAQ に「Helix … designed for packing」「3D … designed for framing」"
 PC_IFU = "国内添付文書 p1 右「形状・構造」の番号つきの形の一覧と、その下の図"
 SHAPE_EV = {
-    "AZ-CX18": ("国内添付文書 p1「コイル形状」の図（名前なし）と、国内カタログ p7（PDF 4枚目）の AZUR CX の図。どちらも径の違う輪が一列に並ぶ形で、形の名前は無い", "（海外）Complex shape with variable diameter loops"),
+    "AZ-CX18": ("海外ページ（欧州）の特長の箇条書き。国内添付文書 p1「コイル形状」の図と国内カタログ p7（PDF 4枚目）の図は、径の違う輪が一列に並ぶ形（名前なし）", "Complex shape with variable diameter loops"),
     "AZ-CX35": ("国内カタログ p7（PDF 4枚目）：CX18 と CX35 が同じ説明。海外ページ（欧州）の特長の箇条書き", "Complex shape with variable diameter loops"),
     "AZ-18": ("FDA のページの「Product」欄の製品名。厚労省の回収ページ（2019）の対象品番に MV-AZ8…HL があること（同じ回収＝同じ製品の根拠）", "Terumo AZUR Peripheral Coil System, Detachable 18, Helical HydroCoil Embolization System"),
     "AZ-35": ("FDA のページの「Product」欄の製品名。厚労省の回収ページ（2019）の対象品番に MV-AZ52030HD があること", "Terumo AZUR Peripheral Coil System, Detachable 35, Helical HydroCoil Embolization System"),
